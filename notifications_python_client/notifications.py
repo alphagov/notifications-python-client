@@ -9,6 +9,16 @@ logger = logging.getLogger(__name__)
 
 
 class NotificationsAPIClient(BaseAPIClient):
+    def send_mailbox_notification(
+        self, mailbox_id, template_id, personalisation=None, reference=None
+    ):
+        notification = {"mailbox_id": mailbox_id, "template_id": template_id}
+        if personalisation:
+            notification.update({"personalisation": personalisation})
+        if reference:
+            notification.update({"reference": reference})
+        return self.post("/v2/notifications/mailbox", data=notification)
+
     def send_sms_notification(
         self, phone_number, template_id, personalisation=None, reference=None, sms_sender_id=None
     ):
