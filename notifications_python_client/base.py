@@ -9,7 +9,7 @@ import requests
 from notifications_python_client import __version__
 from notifications_python_client.authentication import create_jwt_token
 from notifications_python_client.errors import HTTPError, InvalidResponse
-from notifications_python_client.types import HTTPRequestMethod, ParamsType, StrictJsonType
+from notifications_python_client.types import HTTPRequestMethod, HTTPRequestMethodLiteral, ParamsType, StrictJsonType
 
 logger = logging.getLogger(__name__)
 
@@ -62,12 +62,16 @@ class BaseAPIClient:
         }
 
     def request(
-        self, method: HTTPRequestMethod, url: str, data: StrictJsonType = None, params: ParamsType = None
+        self,
+        method: HTTPRequestMethod | HTTPRequestMethodLiteral,
+        url: str,
+        data: StrictJsonType = None,
+        params: ParamsType = None,
     ) -> StrictJsonType:
         logger.debug("API request %s %s", method, url)
         url, kwargs = self._create_request_objects(url, data, params)
 
-        response = self._perform_request(method, url, kwargs)
+        response = self._perform_request(HTTPRequestMethod(method), url, kwargs)
 
         return self._process_json_response(response)
 

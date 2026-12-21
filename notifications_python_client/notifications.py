@@ -6,7 +6,15 @@ from typing import IO, no_type_check
 from uuid import UUID
 
 from notifications_python_client.base import BaseAPIClient
-from notifications_python_client.types import PersonalisationType, PostageType, StrictJsonType, TemplateType
+from notifications_python_client.types import (
+    HTTPRequestMethod,
+    PersonalisationType,
+    PostageType,
+    PostageTypeLiteral,
+    StrictJsonType,
+    TemplateType,
+    TemplateTypeLiteral,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -68,13 +76,13 @@ class NotificationsAPIClient(BaseAPIClient):
         self,
         reference: str | None,
         pdf_file: IO[bytes],
-        postage: None | PostageType = None,
+        postage: PostageType | PostageTypeLiteral | None = None,
     ) -> StrictJsonType:
         content = base64.b64encode(pdf_file.read()).decode("utf-8")
         notification: dict[str, StrictJsonType] = {"reference": reference, "content": content}
 
         if postage:
-            notification["postage"] = postage
+            notification["postage"] = PostageType(postage)
 
         return self.post("/v2/notifications/letter", data=notification)
 
@@ -107,14 +115,14 @@ class NotificationsAPIClient(BaseAPIClient):
         logger.debug("API request %s %s", "GET", url)
         url, kwargs = self._create_request_objects(url, data=None, params=None)
 
-        response = self._perform_request("GET", url, kwargs)
+        response = self._perform_request(HTTPRequestMethod("GET"), url, kwargs)
 
         return BytesIO(response.content)
 
     def get_all_notifications(
         self,
         status: str | None = None,
-        template_type: TemplateType | None = None,
+        template_type: TemplateType | TemplateTypeLiteral | None = None,
         reference: str | None = None,
         older_than: str | None = None,
         include_jobs: bool | None = None,
@@ -123,7 +131,7 @@ class NotificationsAPIClient(BaseAPIClient):
         if status:
             data.update({"status": status})
         if template_type:
-            data.update({"template_type": template_type})
+            data.update({"template_type": TemplateType(template_type)})
         if reference:
             data.update({"reference": reference})
         if older_than:
@@ -158,7 +166,7 @@ class NotificationsAPIClient(BaseAPIClient):
     def get_all_template_versions(self, template_id: str | UUID) -> StrictJsonType:
         return self.get(f"service/{self.service_id}/template/{template_id}/versions")
 
-    def get_all_templates(self, template_type: TemplateType | None = None) -> StrictJsonType:
-        _template_type = f"?type={template_type}" if template_type else ""
+    def get_all_templates(self, template_type: TemplateType | TemplateTypeLiteral | None = None) -> StrictJsonType:
+        _template_type = f"?type={TemplateType(template_type)}" if template_type else ""
 
         return self.get(f"/v2/templates{_template_type}")
