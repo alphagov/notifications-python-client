@@ -1,4 +1,4 @@
-from enum import StrEnum
+from enum import StrEnum, auto
 from typing import Any, Literal, TypeAlias
 
 StrictJsonType: TypeAlias = (  # noqa: UP040 – Python 3.11 compatibility
@@ -45,22 +45,26 @@ PersonalisationType: TypeAlias = None | dict[str, StrictJsonType]  # noqa: UP040
 
 
 class TemplateType(StrEnum):
-    EMAIL = "email"
-    SMS = "sms"
-    LETTER = "letter"
+    email = auto()
+    sms = auto()
+    letter = auto()
 
 
-TemplateTypeLiteral: TypeAlias = (  # noqa: UP040 – Python 3.11 compatibility
-    Literal["email"] | Literal["sms"] | Literal["letter"]
-)
+TemplateTypeLiteral: TypeAlias = Literal[  # noqa: UP040 – Python 3.11 compatibility
+    TemplateType.email,
+    TemplateType.sms,
+    TemplateType.letter,
+]
 
 
 class PostageType(StrEnum):
-    FIRST = "first"
-    SECOND = "second"
-    ECONOMY = "economy"
+    first = auto()
+    second = auto()
+    economy = auto()
 
 
-PostageTypeLiteral: TypeAlias = (  # noqa: UP040 – Python 3.11 compatibility
-    Literal["first"] | Literal["second"] | Literal["economy"]
-)
+PostageTypeLiteral: TypeAlias = Literal[  # noqa: UP040 – Python 3.11 compatibility
+    PostageType.first,
+    PostageType.second,
+    PostageType.economy,
+]

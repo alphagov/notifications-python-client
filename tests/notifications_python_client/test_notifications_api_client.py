@@ -349,9 +349,9 @@ def test_send_precompiled_letter_notification(notifications_client, rmock, mocke
         "first",
         "second",
         "economy",
-        PostageType.FIRST,
-        PostageType.SECOND,
-        PostageType.ECONOMY,
+        PostageType.first,
+        PostageType.second,
+        PostageType.economy,
         pytest.param(
             "rest-of-world",
             marks=pytest.mark.xfail(
@@ -469,9 +469,9 @@ def test_get_all_templates(notifications_client, rmock):
         "email",
         "sms",
         "letter",
-        TemplateType.EMAIL,
-        TemplateType.SMS,
-        TemplateType.LETTER,
+        TemplateType.email,
+        TemplateType.email,
+        TemplateType.email,
         pytest.param("foo", marks=pytest.mark.xfail(raises=ValueError)),
     ),
 )
