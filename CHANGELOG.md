@@ -1,3 +1,8 @@
+## 14.0.0
+
+* Adds type hints for all non-iterator methods
+* Using invalid argument values (for example a `template_type` of `"pigeon"` instead of `"email"` now raises a `ValueError` from the client code, rather than an `APIError` after processing the response from the API)
+
 ## 13.0.0
 
 * Drop support for end-of-life Python 3.10
