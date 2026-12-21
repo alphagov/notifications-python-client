@@ -1,5 +1,3 @@
-from typing import List, Union  # noqa: UP035 – Python <3.10 compatibility
-
 from requests import RequestException, Response
 
 REQUEST_ERROR_STATUS_CODE = 503
@@ -40,7 +38,7 @@ class TokenIssuedAtError(TokenDecodeError):
 
 
 class APIError(Exception):
-    def __init__(self, response: Union[Response, None] = None, message: Union[str, None] = None) -> None:  # noqa: UP007 – Python <3.10 compatibility
+    def __init__(self, response: Response | None = None, message: str | None = None) -> None:
         self.response = response
         self._message = message
 
@@ -48,7 +46,7 @@ class APIError(Exception):
         return f"{self.status_code} - {self.message}"
 
     @property
-    def message(self) -> Union[str, List[dict[str, str]]]:  # noqa: UP006, UP007 – Python <3.10 compatibility
+    def message(self) -> str | list[dict[str, str]]:
         try:
             json_resp = self.response.json()  # type: ignore
             return json_resp.get("message", json_resp.get("errors"))  # type: ignore
