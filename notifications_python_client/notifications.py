@@ -26,7 +26,7 @@ class NotificationsAPIClient(BaseAPIClient):
         template_id: str | UUID,
         personalisation: PersonalisationType = None,
         reference: str | None = None,
-        sms_sender_id: None | UUID | str = None,
+        sms_sender_id: str | UUID | None = None,
     ) -> StrictJsonType:
         notification: dict[str, StrictJsonType] = {"phone_number": phone_number, "template_id": str(template_id)}
         if personalisation:

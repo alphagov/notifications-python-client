@@ -39,9 +39,9 @@ HTTPRequestMethodLiteral: TypeAlias = (  # noqa: UP040 – Python 3.11 compatibi
     | Literal["CONNECT"]
 )
 
-QueryParamsType: TypeAlias = None | dict[str, Any]  # noqa: UP040 – Python 3.11 compatibility
+QueryParamsType: TypeAlias = dict[str, Any] | None  # noqa: UP040 – Python 3.11 compatibility
 
-PersonalisationType: TypeAlias = None | dict[str, StrictJsonType]  # noqa: UP040 – Python 3.11 compatibility
+PersonalisationType: TypeAlias = dict[str, StrictJsonType] | None  # noqa: UP040 – Python 3.11 compatibility
 
 
 class TemplateType(StrEnum):
