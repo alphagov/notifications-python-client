@@ -39,7 +39,7 @@ HTTPRequestMethodLiteral: TypeAlias = (  # noqa: UP040 – Python 3.11 compatibi
     | Literal["CONNECT"]
 )
 
-ParamsType: TypeAlias = None | dict[str, Any]  # noqa: UP040 – Python 3.11 compatibility
+QueryParamsType: TypeAlias = None | dict[str, Any]  # noqa: UP040 – Python 3.11 compatibility
 
 PersonalisationType: TypeAlias = None | dict[str, StrictJsonType]  # noqa: UP040 – Python 3.11 compatibility
 

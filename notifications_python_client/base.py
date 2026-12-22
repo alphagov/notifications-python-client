@@ -9,7 +9,12 @@ import requests
 from notifications_python_client import __version__
 from notifications_python_client.authentication import create_jwt_token
 from notifications_python_client.errors import HTTPError, InvalidResponse
-from notifications_python_client.types import HTTPRequestMethod, HTTPRequestMethodLiteral, ParamsType, StrictJsonType
+from notifications_python_client.types import (
+    HTTPRequestMethod,
+    HTTPRequestMethodLiteral,
+    QueryParamsType,
+    StrictJsonType,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -45,7 +50,7 @@ class BaseAPIClient:
     def put(self, url: str, data: StrictJsonType) -> StrictJsonType:
         return self.request("PUT", url, data=data)
 
-    def get(self, url: str, params: ParamsType = None) -> StrictJsonType:
+    def get(self, url: str, params: QueryParamsType = None) -> StrictJsonType:
         return self.request("GET", url, params=params)
 
     def post(self, url: str, data: StrictJsonType) -> StrictJsonType:
@@ -66,7 +71,7 @@ class BaseAPIClient:
         method: HTTPRequestMethod | HTTPRequestMethodLiteral,
         url: str,
         data: StrictJsonType = None,
-        params: ParamsType = None,
+        params: QueryParamsType = None,
     ) -> StrictJsonType:
         logger.debug("API request %s %s", method, url)
         url, kwargs = self._create_request_objects(url, data, params)
@@ -75,7 +80,12 @@ class BaseAPIClient:
 
         return self._process_json_response(response)
 
-    def _create_request_objects(self, url: str, data: StrictJsonType, params: ParamsType) -> tuple[str, dict[str, Any]]:
+    def _create_request_objects(
+        self,
+        url: str,
+        data: StrictJsonType,
+        params: QueryParamsType,
+    ) -> tuple[str, dict[str, Any]]:
         api_token = create_jwt_token(self.api_key, self.service_id)
 
         kwargs: dict[str, Any] = {"headers": self.generate_headers(api_token), "timeout": self.timeout}
