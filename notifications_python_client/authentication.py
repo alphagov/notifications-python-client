@@ -1,5 +1,6 @@
 import calendar
 import time
+from typing import Any, Literal
 
 import jwt
 
@@ -19,7 +20,7 @@ __bound__ = 30
 INVALID_FUTURE_TOKEN_ERROR_MESSAGE = "Token can not be in the future"
 
 
-def create_jwt_token(secret, client_id):
+def create_jwt_token(secret: str, client_id: str) -> str:
     """
     Create JWT token for GOV.UK Notify
 
@@ -50,7 +51,7 @@ def create_jwt_token(secret, client_id):
         return t.decode()
 
 
-def get_token_issuer(token):
+def get_token_issuer(token: str) -> Any:
     """
     Issuer of a token is the identifier used to recover the secret
     Need to extract this from token to ensure we can proceed to the signature validation stage
@@ -66,12 +67,12 @@ def get_token_issuer(token):
         if "iss" not in unverified:
             raise TokenIssuerError
 
-        return unverified.get("iss")
+        return unverified["iss"]
     except jwt.DecodeError as e:
         raise TokenDecodeError from e
 
 
-def decode_jwt_token(token, secret):
+def decode_jwt_token(token: str, secret: str) -> Literal[True]:
     """
     Validates and decodes the JWT token
     Token checked for
@@ -112,7 +113,7 @@ def decode_jwt_token(token, secret):
         raise TokenError from e
 
 
-def validate_jwt_token(decoded_token):
+def validate_jwt_token(decoded_token: dict[str, str]) -> Literal[True]:
     # token has all the required fields
     if "iss" not in decoded_token:
         raise TokenIssuerError
@@ -130,7 +131,7 @@ def validate_jwt_token(decoded_token):
     return True
 
 
-def decode_token(token):
+def decode_token(token: str) -> Any:
     """
     Decode token but don;t check the signature
     :param token:
@@ -139,5 +140,5 @@ def decode_token(token):
     return jwt.decode(token, options={"verify_signature": False}, algorithms=[__algorithm__])
 
 
-def epoch_seconds():
+def epoch_seconds() -> int:
     return calendar.timegm(time.gmtime())
