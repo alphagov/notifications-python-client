@@ -2,7 +2,10 @@ import base64
 import io
 from unittest.mock import Mock
 
+import pytest
+
 from notifications_python_client import prepare_upload
+from notifications_python_client.types import PostageType, TemplateType
 from tests.conftest import TEST_HOST
 
 
@@ -40,19 +43,19 @@ def test_get_all_received_texts_iterator_calls_get_received_texts(notifications_
 
 
 def test_get_all_notifications_by_type_and_status(notifications_client, rmock):
-    endpoint = f"{TEST_HOST}/v2/notifications?status=status&template_type=type"
+    endpoint = f"{TEST_HOST}/v2/notifications?status=status&template_type=sms"
     rmock.request("GET", endpoint, json={"status": "success"}, status_code=200)
 
-    notifications_client.get_all_notifications("status", "type")
+    notifications_client.get_all_notifications("status", "sms")
 
     assert rmock.called
 
 
 def test_get_all_notifications_by_type(notifications_client, rmock):
-    endpoint = f"{TEST_HOST}/v2/notifications?template_type=type"
+    endpoint = f"{TEST_HOST}/v2/notifications?template_type=sms"
     rmock.request("GET", endpoint, json={"status": "success"}, status_code=200)
 
-    notifications_client.get_all_notifications(template_type="type")
+    notifications_client.get_all_notifications(template_type="sms")
 
     assert rmock.called
 
@@ -340,19 +343,37 @@ def test_send_precompiled_letter_notification(notifications_client, rmock, mocke
     }
 
 
-def test_send_precompiled_letter_notification_sets_postage(notifications_client, rmock, mocker):
+@pytest.mark.parametrize(
+    "postage_type",
+    (
+        "first",
+        "second",
+        "economy",
+        PostageType.first,
+        PostageType.second,
+        PostageType.economy,
+        pytest.param(
+            "rest-of-world",
+            marks=pytest.mark.xfail(
+                raises=ValueError,
+                reason="Clients cannot request international postage, it’s determined by the address",
+            ),
+        ),
+    ),
+)
+def test_send_precompiled_letter_notification_sets_postage(notifications_client, rmock, mocker, postage_type):
     endpoint = f"{TEST_HOST}/v2/notifications/letter"
     rmock.request("POST", endpoint, json={"status": "success"}, status_code=200)
     mock_file = Mock(
         read=Mock(return_value=b"file_contents"),
     )
 
-    notifications_client.send_precompiled_letter_notification(reference="Baz", pdf_file=mock_file, postage="first")
+    notifications_client.send_precompiled_letter_notification(reference="Baz", pdf_file=mock_file, postage=postage_type)
 
     assert rmock.last_request.json() == {
         "reference": "Baz",
         "content": base64.b64encode(b"file_contents").decode("utf-8"),
-        "postage": "first",
+        "postage": postage_type,
     }
 
 
@@ -442,11 +463,23 @@ def test_get_all_templates(notifications_client, rmock):
     assert rmock.called
 
 
-def test_get_all_templates_by_type(notifications_client, rmock):
-    endpoint = f"{TEST_HOST}/v2/templates?type=type"
+@pytest.mark.parametrize(
+    "template_type",
+    (
+        "email",
+        "sms",
+        "letter",
+        TemplateType.email,
+        TemplateType.email,
+        TemplateType.email,
+        pytest.param("foo", marks=pytest.mark.xfail(raises=ValueError)),
+    ),
+)
+def test_get_all_templates_by_type(notifications_client, rmock, template_type):
+    endpoint = f"{TEST_HOST}/v2/templates?type={template_type}"
     rmock.request("GET", endpoint, json={"status": "success"}, status_code=200)
 
-    notifications_client.get_all_templates("type")
+    notifications_client.get_all_templates(template_type)
 
     assert rmock.called
 
